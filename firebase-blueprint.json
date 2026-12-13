@@ -1,0 +1,459 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Pseudonymous player profile, permanent PG player UID, XP, coins, hearts, and game progress summary (no PII).",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "playerUid": { "type": "string", "minLength": 8, "maxLength": 8, "pattern": "^PG[0-9]{6}$" },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "displayNameLower": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "avatarUrl": { "type": "string", "maxLength": 500 },
+        "onlineStatus": { "type": "string", "enum": ["online", "offline"] },
+        "gamesPlayed": { "type": "number" },
+        "gamesWon": { "type": "number" },
+        "gamesLost": { "type": "number" },
+        "friendsCount": { "type": "number" },
+        "xp": { "type": "number" },
+        "coins": { "type": "number" },
+        "hearts": { "type": "number" },
+        "completedLevelsCount": { "type": "number" },
+        "totalScore": { "type": "number" },
+        "totalSessions": { "type": "number" },
+        "totalPlayTimeSec": { "type": "number" },
+        "country": { "type": "string", "minLength": 2, "maxLength": 64 },
+        "status": { "type": "string", "enum": ["active", "disabled"] },
+        "analyticsConsent": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "lastActiveAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "uid",
+        "displayName",
+        "xp",
+        "coins",
+        "hearts",
+        "completedLevelsCount",
+        "totalScore",
+        "totalSessions",
+        "totalPlayTimeSec",
+        "country",
+        "status",
+        "analyticsConsent",
+        "createdAt",
+        "lastActiveAt"
+      ]
+    },
+    "UserPrivateInfo": {
+      "title": "UserPrivateInfo",
+      "description": "Isolated PII record for authenticated user (email only, readable by owner or admin).",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "format": "email", "maxLength": 200 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "createdAt"]
+    },
+    "PlayerUidIndex": {
+      "title": "PlayerUidIndex",
+      "description": "Permanent unique PGxxxxxx Player UID lookup directory (non-PII).",
+      "type": "object",
+      "properties": {
+        "playerUid": { "type": "string", "minLength": 8, "maxLength": 8, "pattern": "^PG[0-9]{6}$" },
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "displayNameLower": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "avatarUrl": { "type": "string", "maxLength": 500 },
+        "onlineStatus": { "type": "string", "enum": ["online", "offline"] },
+        "gamesPlayed": { "type": "number" },
+        "gamesWon": { "type": "number" },
+        "gamesLost": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "playerUid",
+        "uid",
+        "displayName",
+        "avatarUrl",
+        "onlineStatus",
+        "gamesPlayed",
+        "gamesWon",
+        "gamesLost",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "FriendRequest": {
+      "title": "FriendRequest",
+      "description": "Friend request sent by one player to another via Player UID.",
+      "type": "object",
+      "properties": {
+        "reqId": { "type": "string", "minLength": 4, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "fromUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "fromPlayerUid": { "type": "string", "minLength": 8, "maxLength": 8, "pattern": "^PG[0-9]{6}$" },
+        "fromName": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "fromAvatar": { "type": "string", "maxLength": 500 },
+        "toUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "toPlayerUid": { "type": "string", "minLength": 8, "maxLength": 8, "pattern": "^PG[0-9]{6}$" },
+        "toName": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "status": { "type": "string", "enum": ["pending", "accepted", "rejected"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "reqId",
+        "fromUid",
+        "fromPlayerUid",
+        "fromName",
+        "fromAvatar",
+        "toUid",
+        "toPlayerUid",
+        "toName",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Friendship": {
+      "title": "Friendship",
+      "description": "Accepted mutual friendship record created atomically when accepting a friend request.",
+      "type": "object",
+      "properties": {
+        "pairId": { "type": "string", "minLength": 4, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "sourceReqId": { "type": "string", "minLength": 4, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "user1Uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "user2Uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "user1PlayerUid": { "type": "string", "minLength": 8, "maxLength": 8, "pattern": "^PG[0-9]{6}$" },
+        "user2PlayerUid": { "type": "string", "minLength": 8, "maxLength": 8, "pattern": "^PG[0-9]{6}$" },
+        "user1Name": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "user2Name": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "pairId",
+        "sourceReqId",
+        "user1Uid",
+        "user2Uid",
+        "user1PlayerUid",
+        "user2PlayerUid",
+        "user1Name",
+        "user2Name",
+        "createdAt"
+      ]
+    },
+    "PlayerNotification": {
+      "title": "PlayerNotification",
+      "description": "Real-time notification record for friend requests, acceptances, and game invitations.",
+      "type": "object",
+      "properties": {
+        "notifId": { "type": "string", "minLength": 4, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "toUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "fromUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "fromName": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "type": { "type": "string", "enum": ["friend_request", "friend_accepted", "game_invite", "system"] },
+        "title": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "body": { "type": "string", "minLength": 1, "maxLength": 240 },
+        "refId": { "type": "string", "maxLength": 128 },
+        "read": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["notifId", "toUid", "fromUid", "fromName", "type", "title", "body", "refId", "read", "createdAt"]
+    },
+    "GameInvitation": {
+      "title": "GameInvitation",
+      "description": "Real-time multiplayer match invitation for all 28 multiplayer mini-games.",
+      "type": "object",
+      "properties": {
+        "invId": { "type": "string", "minLength": 4, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "gameType": {
+          "type": "string",
+          "enum": [
+            "tictactoe", "memory", "snooker", "carrom", "chess", "slingpuck", "cornhole",
+            "dotsboxes", "tennis", "airhockey", "slotcars", "basketball", "snakes",
+            "pinball", "racingcars", "tanks", "fourinarow", "handslap",
+            "pool", "rps", "minigolf", "shipbattle", "lastsashimi", "starcatcher",
+            "seabattle", "pingpong", "spinwar", "pulltherope"
+          ]
+        },
+        "roomId": { "type": "string", "minLength": 4, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "fromUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "fromPlayerUid": { "type": "string", "minLength": 8, "maxLength": 8, "pattern": "^PG[0-9]{6}$" },
+        "fromName": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "fromAvatar": { "type": "string", "maxLength": 500 },
+        "toUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "toName": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "status": { "type": "string", "enum": ["pending", "accepted", "declined", "cancelled"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "invId",
+        "gameType",
+        "roomId",
+        "fromUid",
+        "fromPlayerUid",
+        "fromName",
+        "toUid",
+        "toName",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "GameRoom": {
+      "title": "GameRoom",
+      "description": "Real-time synchronized online multiplayer room for all 28 multiplayer mini-games.",
+      "type": "object",
+      "properties": {
+        "roomId": { "type": "string", "minLength": 4, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "gameType": {
+          "type": "string",
+          "enum": [
+            "tictactoe", "memory", "snooker", "carrom", "chess", "slingpuck", "cornhole",
+            "dotsboxes", "tennis", "airhockey", "slotcars", "basketball", "snakes",
+            "pinball", "racingcars", "tanks", "fourinarow", "handslap",
+            "pool", "rps", "minigolf", "shipbattle", "lastsashimi", "starcatcher",
+            "seabattle", "pingpong", "spinwar", "pulltherope"
+          ]
+        },
+        "hostUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "guestUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "player1Name": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "player2Name": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "player1Avatar": { "type": "string", "maxLength": 500 },
+        "player2Avatar": { "type": "string", "maxLength": 500 },
+        "currentTurnUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "status": { "type": "string", "enum": ["waiting", "playing", "finished", "abandoned"] },
+        "winnerUid": { "type": "string", "maxLength": 128 },
+        "turnNumber": { "type": "number" },
+        "p1Score": { "type": "number" },
+        "p2Score": { "type": "number" },
+        "statePayload": { "type": "object" },
+        "guestState": { "type": "object" },
+        "lastMoveByUid": { "type": "string", "maxLength": 128 },
+        "hostConnected": { "type": "boolean" },
+        "guestConnected": { "type": "boolean" },
+        "rematchHostReady": { "type": "boolean" },
+        "rematchGuestReady": { "type": "boolean" },
+        "rematchRoomId": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "roomId",
+        "gameType",
+        "hostUid",
+        "guestUid",
+        "player1Name",
+        "player2Name",
+        "currentTurnUid",
+        "status",
+        "winnerUid",
+        "turnNumber",
+        "p1Score",
+        "p2Score",
+        "statePayload",
+        "lastMoveByUid",
+        "hostConnected",
+        "guestConnected",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "AppSession": {
+      "title": "AppSession",
+      "description": "Tracked user app session with heartbeat and estimated vs confirmed end status.",
+      "type": "object",
+      "properties": {
+        "sessionId": { "type": "string", "minLength": 4, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "country": { "type": "string", "minLength": 2, "maxLength": 64 },
+        "platform": { "type": "string", "enum": ["web", "android", "ios"] },
+        "activeGameId": { "type": "string", "maxLength": 40 },
+        "gamesPlayedCount": { "type": "number" },
+        "completedGamesCount": { "type": "number" },
+        "abandonedGamesCount": { "type": "number" },
+        "durationSec": { "type": "number" },
+        "isEstimatedEnd": { "type": "boolean" },
+        "status": { "type": "string", "enum": ["active", "ended"] },
+        "startedAt": { "type": "string", "format": "date-time" },
+        "lastHeartbeatAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "sessionId",
+        "uid",
+        "country",
+        "platform",
+        "activeGameId",
+        "gamesPlayedCount",
+        "completedGamesCount",
+        "abandonedGamesCount",
+        "durationSec",
+        "isEstimatedEnd",
+        "status",
+        "startedAt",
+        "lastHeartbeatAt"
+      ]
+    },
+    "GameEvent": {
+      "title": "GameEvent",
+      "description": "Immutable gameplay analytics event for game opens, starts, completions, and abandons.",
+      "type": "object",
+      "properties": {
+        "eventId": { "type": "string", "minLength": 4, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "sessionId": { "type": "string", "minLength": 4, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "gameId": {
+          "type": "string",
+          "enum": [
+            "chess", "tictactoe", "blocky", "freekey", "panda", "arrow", "watersort",
+            "match3", "sliding", "jigsaw", "memory",
+            "slingpuck", "cornhole", "carrom", "dotsboxes", "tennis",
+            "airhockey", "fruitmerge", "slotcars", "basketball",
+            "snooker", "snakes", "pinball", "racingcars", "tanks",
+            "fourinarow", "trafficjam", "handslap", "pool", "rps", "minigolf",
+            "shipbattle", "lastsashimi", "starcatcher", "seabattle", "pingpong",
+            "spinwar", "knifethrower", "pulltherope"
+          ]
+        },
+        "eventType": {
+          "type": "string",
+          "enum": ["game_view", "match_start", "match_complete", "match_abandon"]
+        },
+        "level": { "type": "number" },
+        "score": { "type": "number" },
+        "durationSec": { "type": "number" },
+        "country": { "type": "string", "minLength": 2, "maxLength": 64 },
+        "consentGranted": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "eventId",
+        "uid",
+        "sessionId",
+        "gameId",
+        "eventType",
+        "level",
+        "score",
+        "durationSec",
+        "country",
+        "consentGranted",
+        "createdAt"
+      ]
+    },
+    "RewardTransaction": {
+      "title": "RewardTransaction",
+      "description": "Immutable record of rewarded video ad credits (coins, hearts, hints, continue) with unique transaction ID.",
+      "type": "object",
+      "properties": {
+        "txId": { "type": "string", "minLength": 6, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "purpose": { "type": "string", "enum": ["coins", "heart", "hint", "continue"] },
+        "amount": { "type": "number" },
+        "adUnitId": { "type": "string", "minLength": 10, "maxLength": 80 },
+        "source": { "type": "string", "enum": ["android_admob_rewarded"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["txId", "uid", "purpose", "amount", "adUnitId", "source", "createdAt"]
+    },
+    "AdminAccount": {
+      "title": "AdminAccount",
+      "description": "Authorized admin role mapping managed strictly by Super Admin.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "format": "email", "maxLength": 200 },
+        "role": { "type": "string", "enum": ["super_admin", "admin"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "role", "createdAt"]
+    },
+    "AdminActivityLog": {
+      "title": "AdminActivityLog",
+      "description": "Audit trail for admin actions and security events.",
+      "type": "object",
+      "properties": {
+        "logId": { "type": "string", "minLength": 4, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "adminUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "action": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "targetUid": { "type": "string", "maxLength": 128 },
+        "details": { "type": "string", "maxLength": 300 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["logId", "adminUid", "action", "targetUid", "details", "createdAt"]
+    },
+    "DeletionRequest": {
+      "title": "DeletionRequest",
+      "description": "User-submitted data or account deletion request.",
+      "type": "object",
+      "properties": {
+        "reqId": { "type": "string", "minLength": 4, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "status": { "type": "string", "enum": ["pending", "completed"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["reqId", "uid", "status", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Player profiles scoped by owner UID; admin can list/manage account status."
+    },
+    "/users/{userId}/private/{docId}": {
+      "schema": { "$ref": "#/entities/UserPrivateInfo" },
+      "description": "Isolated PII storage readable only by the owning user or verified admin."
+    },
+    "/playerUids/{playerUid}": {
+      "schema": { "$ref": "#/entities/PlayerUidIndex" },
+      "description": "Permanent unique PGxxxxxx Player UID lookup registry (get by exact UID only)."
+    },
+    "/friendRequests/{reqId}": {
+      "schema": { "$ref": "#/entities/FriendRequest" },
+      "description": "Friend requests scoped strictly to sender and recipient."
+    },
+    "/friendships/{pairId}": {
+      "schema": { "$ref": "#/entities/Friendship" },
+      "description": "Accepted mutual friendships linked atomically to accepted friend requests."
+    },
+    "/notifications/{notifId}": {
+      "schema": { "$ref": "#/entities/PlayerNotification" },
+      "description": "Player notifications readable and updatable only by recipient."
+    },
+    "/gameInvitations/{invId}": {
+      "schema": { "$ref": "#/entities/GameInvitation" },
+      "description": "Snooker & Carrom friend invitations scoped to sender and recipient."
+    },
+    "/gameRooms/{roomId}": {
+      "schema": { "$ref": "#/entities/GameRoom" },
+      "description": "Turn-enforced online multiplayer game state rooms for Snooker & Carrom."
+    },
+    "/appSessions/{sessionId}": {
+      "schema": { "$ref": "#/entities/AppSession" },
+      "description": "Active and historical app session records for real-time and duration analytics."
+    },
+    "/gameEvents/{eventId}": {
+      "schema": { "$ref": "#/entities/GameEvent" },
+      "description": "Immutable game views, match starts, completions, and abandons."
+    },
+    "/rewardTransactions/{txId}": {
+      "schema": { "$ref": "#/entities/RewardTransaction" },
+      "description": "Immutable AdMob rewarded transaction ledger preventing duplicate reward claims."
+    },
+    "/admins/{adminUid}": {
+      "schema": { "$ref": "#/entities/AdminAccount" },
+      "description": "Authorized admin accounts managed strictly by the Super Admin."
+    },
+    "/adminActivityLogs/{logId}": {
+      "schema": { "$ref": "#/entities/AdminActivityLog" },
+      "description": "Immutable audit log of admin dashboard logins and account actions."
+    },
+    "/deletionRequests/{reqId}": {
+      "schema": { "$ref": "#/entities/DeletionRequest" },
+      "description": "User account/data deletion requests."
+    }
+  }
+}

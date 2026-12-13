@@ -1,0 +1,18 @@
+{
+  "appId": "com.hammad.puzzlesgame",
+  "appName": "Multiple Puzzle Game",
+  "webDir": "dist",
+  "server": {
+    "androidScheme": "https",
+    "allowNavigation": [
+      "ais-pre-r2l44dxxjedrjvfqcdjri6-1030213297061.asia-east1.run.app",
+      "*.firebaseapp.com",
+      "*.googleapis.com"
+    ]
+  },
+  "android": {
+    "allowMixedContent": false,
+    "captureInput": true,
+    "webContentsDebuggingEnabled": false
+  }
+}
